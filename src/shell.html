@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Cliffdial – Token vesting explorer</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to workspace</a>
+<header class="top"><div class="top-inner">
+ <a class="brand" href="#top" aria-label="Cliffdial home">
+ <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#c7ff87"/><path d="M8 27h7v-6l8-6v-5h5M8 21h5m10 5h5" stroke="#101b16" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="10" r="2" fill="#101b16"/></svg>
+ <b>cliffdial</b></a>
+ <div class="top-right"><span class="offline"><i></i> OFFLINE WORKSPACE</span><a class="method-link" href="#method">Method</a></div>
+</div></header>
+<main id="main">
+<section class="intro" id="top" aria-labelledby="title">
+ <div><div class="eyebrow"><span>01</span> / ERC-20 VESTING</div>
+ <h1 id="title">Read the unlocks.</h1>
+ <p>See when token allocations vest, which cliffs cause a jump, and exactly how much changes at any second.</p></div>
+ <div class="intro-art" aria-hidden="true"><svg viewBox="0 0 330 128" preserveAspectRatio="xMidYMid meet">
+  <defs><pattern id="hero-grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0v16" fill="none" stroke="#668574" opacity=".27"/></pattern><linearGradient id="hero-shine"><stop stop-color="#44725c" stop-opacity=".03"/><stop offset="1" stop-color="#c7ff87" stop-opacity=".48"/></linearGradient></defs>
+  <path d="M0 0h330v128H0z" fill="url(#hero-grid)"/>
+  <path d="M7 105h67l47-17V64l53-16h40V19h26l66-15v72l-66 17h-26v21h-40l-53 12H7z" fill="url(#hero-shine)" stroke="#507864" stroke-width="1"/>
+  <path d="M7 105h67l47-17V64l53-16h40V19h26l66-15" fill="none" stroke="#c7ff87" stroke-width="2"/>
+  <path d="M121 64v64M214 19v109" stroke="#c7ff87" stroke-dasharray="2 5" opacity=".65"/>
+  <circle cx="214" cy="19" r="8" fill="#c7ff87" opacity=".2"/><circle cx="214" cy="19" r="3.5" fill="#c7ff87"/><circle cx="121" cy="64" r="3" fill="#c7ff87"/>
+ </svg><span>MODEL VIEW / UTC</span></div>
+</section>
+
+<section class="work" aria-label="Vesting workspace">
+ <div class="planbar">
+  <div class="plan-info"><div class="eyebrow muted" id="plan-tag">SYNTHETIC EXAMPLE</div><div class="plantitle"><h2 id="plan-name">NOVA allocation</h2><span class="token" id="token">NOVA</span></div></div>
+  <div class="actions"><button type="button" id="new-plan" class="btn quiet">New plan</button><button type="button" id="demo" class="btn quiet">Load demo</button><button type="button" id="settings" class="btn quiet">Token details</button><button type="button" id="import" class="btn">Import JSON <span aria-hidden="true">↗</span></button><button type="button" id="add" class="btn primary"><span aria-hidden="true">+</span> Add grant</button></div>
+ </div>
+ <div class="readout" aria-label="At the selected time">
+  <article class="stat"><div class="eyebrow">VESTED</div><b id="vested-total" class="num">—</b><div id="vested-note" class="muted"></div></article>
+  <article class="stat"><div class="eyebrow">STILL LOCKED</div><b id="locked-total" class="num">—</b><div id="locked-note" class="muted"></div></article>
+  <article class="stat accent"><div class="eyebrow">VESTING IN NEXT 24H</div><b id="day-total" class="num">—</b><div class="muted">Change after the selected second</div></article>
+ </div>
+ <div class="grid">
+  <article class="panel timeline" aria-labelledby="timeline-title">
+   <div class="panel-head"><div><span class="eyebrow muted">01 / TIMELINE</span><h3 id="timeline-title">Vesting curve</h3></div><span class="unit">STACKED · % OF PLAN</span></div>
+   <figure class="chart-figure">
+    <figcaption class="sr">Cumulative vesting by grant. Use the time slider or select a milestone to read exact amounts.</figcaption>
+    <div class="plot">
+     <div class="plot-labels" aria-hidden="true"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+     <div id="plot-area">
+      <svg id="curve" viewBox="0 0 900 240" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div id="plot-date" aria-hidden="true"></div>
+     </div>
+    </div>
+    <div id="axis" class="axis" aria-hidden="true"></div>
+   </figure>
+   <div class="scrub">
+    <div class="scrub-head"><label for="cursor">Inspect a moment</label><span class="muted">UTC</span></div>
+    <input type="range" id="cursor" min="0" max="1" value="0" aria-describedby="cursor-help">
+    <span id="cursor-help" class="sr">Use arrows to move by one second or Page Up and Page Down to move a day. You can also enter an exact UTC time.</span>
+    <div class="scrub-tail">
+     <div class="datebox"><label class="sr" for="asof">Exact time in UTC</label><input type="datetime-local" id="asof" step="1"></div>
+     <div class="daynav"><button type="button" class="btn quiet" id="back-day" aria-label="1d earlier (previous day)"><span aria-hidden="true">←</span> 1d</button><button type="button" class="btn quiet" id="next-day" aria-label="1d later (next day)">1d <span aria-hidden="true">→</span></button></div>
+    </div>
+    <p id="date-error" class="error" role="status" hidden></p>
+   </div>
+  </article>
+  <aside class="panel milestones" aria-labelledby="milestone-title">
+   <div class="panel-head"><div><span class="eyebrow muted">02 / DATES</span><h3 id="milestone-title">Milestones</h3></div><span class="unit">UTC</span></div>
+   <div id="focus-event" class="focus-event"></div>
+   <ol id="events" class="events" aria-label="Schedule dates"></ol>
+  </aside>
+ </div>
+ <article class="panel ledger" aria-labelledby="ledger-title">
+  <div class="panel-head export-head"><div><span class="eyebrow muted">03 / AS OF CURSOR</span><h3 id="ledger-title">Grant breakdown</h3></div>
+   <div class="actions"><button type="button" class="btn quiet" id="save-plan">Save plan JSON</button><button type="button" class="btn quiet" id="save-snapshot">Snapshot JSON</button><button type="button" class="btn" id="save-csv">Snapshot CSV <span aria-hidden="true">↓</span></button></div>
+  </div>
+  <table class="ledger-table">
+  <caption class="sr">Amounts in token units, exact to the smallest unit.</caption>
+  <thead><tr><th scope="col">Grant</th><th scope="col">Allocated</th><th scope="col">Vested</th><th scope="col">Locked</th><th scope="col">Manage</th></tr></thead>
+  <tbody id="rows"></tbody>
+  </table>
+ </article>
+</section>
+<section id="method" class="method panel" aria-labelledby="method-title">
+ <div><span class="eyebrow muted">04 / READING THE MODEL</span><h3 id="method-title">What these numbers mean</h3></div>
+ <div class="method-copy"><p><b>Accrued cliff:</b> zero up to the cliff. At the cliff, earlier linear accrual vests at once. <b>Delayed linear:</b> accrual starts at the cliff at zero. <b>Timelock:</b> everything vests at one timestamp.</p>
+ <p>All timestamps are UTC. Vesting means a modeled entitlement, not a claim or a balance. This tool assumes a fixed allocation and does not read contracts, deposits, revocations, or releases. The chart is rounded for drawing; snapshot values use exact integer token units.</p></div>
+</section>
+</main>
+<footer><div><b>cliffdial</b><span>Vesting models, not market forecasts.</span></div><span>LOCAL FILE · NO ACCOUNT · NO NETWORK</span></footer>
+
+<dialog id="editor" aria-labelledby="editor-title">
+ <form id="grant-form">
+  <div class="dialog-head"><div><div class="eyebrow muted">GRANT SETTINGS</div><h2 id="editor-title">Add grant</h2></div><button type="button" class="btn quiet close" aria-label="Close grant editor">×</button></div>
+  <div class="form-grid">
+   <label>Grant name<input id="grant-label" maxlength="32" required placeholder="Early contributors"></label>
+   <label>Allocation (<span id="grant-symbol"></span>)<input id="grant-amount" maxlength="101" inputmode="decimal" required placeholder="1250000"></label>
+   <label class="all">Vesting model<select id="grant-model"><option value="accrued">Accrued cliff</option><option value="delayed">Delayed linear</option><option value="timelock">Timelock</option></select></label>
+   <p id="model-note" class="all muted"></p>
+   <label><span id="grant-start-label">Start (UTC)</span><input type="datetime-local" id="grant-start" step="1" required></label>
+   <label id="cliff-field">Cliff (UTC)<input type="datetime-local" id="grant-cliff" step="1" required></label>
+   <label id="end-field">End (UTC)<input type="datetime-local" id="grant-end" step="1" required></label>
+  </div>
+  <p id="grant-error" class="error" role="status" hidden></p>
+  <div class="dialog-actions"><button type="button" id="remove" class="btn danger" hidden>Remove grant</button><span class="spacer"></span><button type="button" class="btn cancel">Cancel</button><button type="submit" class="btn primary">Save grant</button></div>
+ </form>
+</dialog>
+<dialog id="token-editor" aria-labelledby="token-title">
+ <form id="token-form">
+ <div class="dialog-head"><div><div class="eyebrow muted">PLAN SETTINGS</div><h2 id="token-title">Token details</h2></div><button type="button" class="btn quiet close" aria-label="Close token details">×</button></div>
+ <div class="form-grid">
+  <label class="all">Plan name<input id="token-name-input" required maxlength="42"></label>
+  <label>Token symbol<input id="token-symbol-input" required maxlength="10"></label>
+  <label>Token decimals<input type="number" min="0" max="36" step="1" id="token-decimals-input" required></label>
+ </div>
+ <p class="muted" id="token-help">Changing decimals keeps token amounts as written. A smaller precision may require editing some grants first.</p>
+ <p id="token-error" class="error" role="status" hidden></p>
+ <div class="dialog-actions"><span class="spacer"></span><button type="button" class="btn cancel">Cancel</button><button type="submit" class="btn primary" id="token-save">Save details</button></div>
+ </form>
+</dialog>
+<dialog id="importer" aria-labelledby="import-title">
+ <form id="import-form">
+  <div class="dialog-head"><div><div class="eyebrow muted">REPLACE WORKSPACE</div><h2 id="import-title">Import a plan</h2></div><button type="button" class="btn quiet close" aria-label="Close import">×</button></div>
+  <p class="muted">Choose a local Cliffdial JSON file or paste its contents. Invalid imports never change your workspace. Use Save plan JSON first if you want to keep these edits.</p>
+  <label for="import-file">Plan file</label><input type="file" id="import-file" accept=".json,application/json">
+  <label for="import-text">Plan JSON</label><textarea rows="8" id="import-text" spellcheck="false" maxlength="250000" placeholder='{"schema":"cliffdial/1", …}'></textarea>
+  <p id="import-error" class="error" role="status" hidden></p>
+  <div class="dialog-actions"><span class="spacer"></span><button type="button" class="btn cancel">Cancel</button><button type="submit" class="btn primary">Load plan</button></div>
+ </form>
+</dialog>
+<dialog id="resetter" aria-labelledby="reset-title">
+ <div class="dialog-head"><div><div class="eyebrow muted">REPLACE WORKSPACE</div><h2 id="reset-title">Load the demo?</h2></div><button type="button" class="btn quiet close" aria-label="Close demo confirmation">×</button></div>
+ <p>Your changes will be replaced by the original synthetic NOVA example.</p>
+ <div class="dialog-actions"><span class="spacer"></span><button type="button" class="btn cancel">Cancel</button><button type="button" class="btn primary" id="reset-confirm">Replace with demo</button></div>
+</dialog>
+<p id="status" role="status" class="status" hidden></p>
+<script>@@ENGINE@@</script>
+<script>@@UI@@</script>
+</body>
+</html>

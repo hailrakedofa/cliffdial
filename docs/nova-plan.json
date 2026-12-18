@@ -1,0 +1,40 @@
+{
+  "schema": "cliffdial/1",
+  "name": "NOVA allocation",
+  "symbol": "NOVA",
+  "decimals": 18,
+  "grants": [
+    {
+      "label": "Core team",
+      "amount": "4800000",
+      "model": "accrued",
+      "start": "2026-01-01",
+      "cliff": "2026-07-01",
+      "end": "2028-01-01"
+    },
+    {
+      "label": "Ecosystem",
+      "amount": "3600000",
+      "model": "accrued",
+      "start": "2026-01-01",
+      "cliff": "2026-01-01",
+      "end": "2027-07-01"
+    },
+    {
+      "label": "Contributors",
+      "amount": "2400000",
+      "model": "delayed",
+      "start": "2026-01-01",
+      "cliff": "2026-10-01",
+      "end": "2028-07-01"
+    },
+    {
+      "label": "Launch reserve",
+      "amount": "1200000",
+      "model": "timelock",
+      "start": "2026-07-01",
+      "cliff": "2026-07-01",
+      "end": "2026-07-01"
+    }
+  ]
+}
