@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Cliffdial – Token vesting explorer</title>
+<style>:root{--bg:#101715;--panel:#18221e;--raised:#202e27;--soft:#26382f;--edge:#3d5146;--line:#314238;--text:#f2f8f2;--muted:#adbdaf;--dim:#94a799;--lime:#c7ff87;--lime-dark:#121e13;--aqua:#75debb;--amber:#ffd683;--rose:#f3b6d0;--danger:#ffc3c3;--mono:ui-monospace,Cascadia Mono,Menlo,Consolas,monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:auto}body{margin:0;background:radial-gradient(ellipse at 85% -25%,#264335 0,transparent 56rem),var(--bg);color:var(--text);font:15px/1.45 var(--sans)}h1,h2,h3,p,figure{margin:0}a{color:var(--lime);text-underline-offset:.24em}a:hover{color:#efffdc}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.56}button,a,input,select,textarea,summary{outline-offset:4px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--lime)}.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.skip{position:fixed;top:10px;left:12px;z-index:9;padding:.5rem 1rem;transform:translateY(-180%);background:var(--lime);color:#121e13;border-radius:8px}.skip:focus{transform:none}
+.top{border-bottom:1px solid var(--line);background:#101715a8}.top-inner,main,footer{max-width:1340px;margin:0 auto;padding-inline:48px}.top-inner{height:69px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:inline-flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-size:22px;letter-spacing:-.06em}.brand svg{flex:none}.top-right{display:flex;align-items:center;gap:22px}.offline,.eyebrow,.unit,.token{font:600 11px/1.4 var(--mono);letter-spacing:.095em;text-transform:uppercase}.offline{display:flex;align-items:center;gap:7px;color:var(--muted)}.offline i{width:7px;height:7px;border-radius:100%;background:var(--lime);box-shadow:0 0 9px #c7ff8740}.method-link{font-size:13px;color:var(--muted);text-decoration:none}
+.intro{display:flex;align-items:center;justify-content:space-between;gap:35px;min-height:204px;padding-block:26px}.intro .eyebrow{color:var(--aqua);margin-bottom:9px}.intro .eyebrow span{display:inline-block;color:var(--lime);border-bottom:1px solid var(--lime);padding-bottom:2px}.intro h1{font-size:clamp(42px,6vw,82px);line-height:1.02;letter-spacing:-.084em;font-weight:720;margin-inline:-.055em 0}.intro p{margin-top:13px;color:var(--muted);max-width:58ch;font-size:clamp(14px,1.3vw,17px)}.intro-art{width:26%;max-width:320px;min-width:168px;position:relative;align-self:center}.intro-art svg{width:100%;display:block;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 92%,transparent)}.intro-art span{position:absolute;bottom:0;left:4px;color:var(--dim);font:10px var(--mono);letter-spacing:.12em;background:#112019;padding:3px 6px}
+.planbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--edge);padding:17px 0}.plan-info{min-width:0}.plantitle{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:3px}.plantitle h2{font-size:23px;letter-spacing:-.055em;overflow-wrap:anywhere}.token{color:var(--aqua);background:#20372d;border:1px solid #476b56;padding:3px 7px;border-radius:5px;letter-spacing:.05em}.muted{color:var(--muted)}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{background:#24362c;border:1px solid #506859;border-radius:8px;padding:8px 12px;min-height:40px;color:var(--text);font-size:13px;font-weight:650;white-space:nowrap}.btn:hover:not(:disabled){background:#344b3e;border-color:#799587}.btn.quiet{background:transparent;border-color:#475c50;color:#d8e7db}.btn.primary{background:var(--lime);border-color:var(--lime);color:var(--lime-dark);font-weight:750}.btn.primary:hover:not(:disabled){background:#e3ffbd;border-color:#e3ffbd}.btn span{margin-inline:2px}.btn.danger{color:var(--danger);background:#3e262a;border-color:#936269}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat{min-width:0;display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 17px}.stat .eyebrow{color:var(--muted)}.stat.accent{background:linear-gradient(135deg,#263b29,#1d2b22 60%);border-color:#536e4d}.stat.accent .num{color:var(--lime)}.stat .num{font:650 clamp(20px,3vw,35px)/1.21 var(--mono);letter-spacing:-.065em;overflow-wrap:anywhere}.stat .muted{font-size:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(262px,.42fr);gap:12px;margin-top:12px;align-items:stretch}.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px}.panel-head{min-width:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:17px 18px 12px}.panel h3{font-size:21px;line-height:1.15;letter-spacing:-.045em;margin-top:4px}.unit{border:1px solid #4c6154;padding:4px 6px;color:var(--muted);border-radius:5px;text-align:center;letter-spacing:.05em;align-self:flex-start;white-space:nowrap}.chart-figure{padding:15px 18px 0;min-width:0}.plot{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:6px}.plot-labels{display:flex;flex-direction:column;justify-content:space-between;color:var(--dim);font:11px/1 var(--mono);text-align:right;margin:-4px 7px -5px 0}.plot-labels span{display:block}#plot-area{position:relative;background:radial-gradient(ellipse at 72% 100%,#25473a 0,#141e19 75%);height:clamp(148px,19.5vw,244px);border-inline:1px solid var(--line)}#curve{display:block;width:100%;height:100%;cursor:crosshair;touch-action:pan-y}#curve .gridline{stroke:#43554b;stroke-width:1;vector-effect:non-scaling-stroke}#curve .milestone-line{stroke:#9db8a9;stroke-width:1;stroke-dasharray:2 6;opacity:.42;vector-effect:non-scaling-stroke}#curve .area{stroke-width:1;vector-effect:non-scaling-stroke}#curve .outline{fill:none;stroke:#ddffeb;stroke-width:1.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}#curve .cursor{stroke:#e2ffd3;stroke-width:1.5;vector-effect:non-scaling-stroke}#curve .cursor-dot{fill:#e5ffc9;stroke:#14281b;stroke-width:2;vector-effect:non-scaling-stroke}#plot-date{position:absolute;top:7px;max-width:calc(100% - 8px);min-width:max-content;padding:4px 7px;border-radius:4px;background:#dfffc4;color:#18271b;font:700 10px var(--mono);pointer-events:none}
+.axis{position:relative;margin:8px 0 0 calc(3.2em + 6px);height:18px;color:var(--dim);font:10px/1.2 var(--mono)}.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
+.scrub{border-top:1px solid var(--line);margin-top:11px;padding:12px 18px 14px}.scrub-head,.scrub-tail{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.scrub-head label{font-size:13px;font-weight:700}.scrub-head span{font:11px var(--mono)}#cursor{width:100%;margin:4px 0 6px;accent-color:var(--lime);cursor:ew-resize;height:29px}.datebox,.daynav{display:flex;gap:6px;min-width:0}.datebox input{max-width:100%;width:249px;min-width:0}.daynav .btn{min-height:37px;padding:5px 7px}
+.focus-event{margin:6px 14px 12px;padding:12px 12px 11px;border:1px solid #52734d;border-radius:9px;background:#273b2b;min-height:75px}.focus-event b{display:block;color:var(--lime);font-size:15px;overflow-wrap:anywhere}.focus-event small{display:block;color:#cedacb;margin-top:2px;overflow-wrap:anywhere}.events{list-style:none;display:flex;flex-direction:column;gap:2px;padding:0 11px 10px;margin:0;max-height:302px;overflow:auto}.event{display:grid;grid-template-columns:minmax(63px,auto) minmax(0,1fr);gap:7px;width:100%;align-items:baseline;text-align:left;background:transparent;border:1px solid transparent;padding:7px 8px;border-radius:7px;min-height:37px}.event:hover{border-color:#557865;background:#22352b}.event[aria-current="date"]{border-color:#739d64;background:#293e2e}.event time{font:600 11px var(--mono);color:#e0f2df}.event .details{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.event[aria-current="date"] time{color:var(--lime)}
+.ledger{margin-top:12px}.export-head{flex-wrap:wrap}.ledger .actions .btn{min-height:34px;padding:6px 9px}.ledger-table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left}.ledger-table th,.ledger-table td{padding:9px 12px;vertical-align:middle;overflow-wrap:anywhere}.ledger-table th:first-child,.ledger-table td:first-child{padding-left:18px;width:26%}.ledger-table th:last-child,.ledger-table td:last-child{width:9%;padding-right:18px;text-align:right}.ledger-table thead th{background:#1d2a23;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font:600 11px/1.4 var(--mono)}.ledger-table tbody tr{border-top:1px solid var(--line)}.ledger-table tbody th{font-weight:650}.ledger-table td{font-family:var(--mono);font-size:13px}.ledger-table td strong{color:var(--lime);font-weight:600}.ledger-table .grant{display:flex;align-items:flex-start;gap:9px}.grant small{font-size:11px;color:var(--muted);display:block;font-weight:400}.swatch{width:10px;height:10px;display:inline-block;border-radius:3px;flex:none;margin-top:6px}.edit-btn{padding:5px 8px;min-height:35px}
+.method{display:grid;grid-template-columns:1fr 2.2fr;gap:17px;margin-top:12px;padding:18px}.method-copy{color:var(--muted);font-size:13px;line-height:1.57}.method-copy p+p{margin-top:8px}.method-copy b{color:var(--text)}footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--dim);padding-block:22px 30px;font:11px/1.5 var(--mono)}footer div{display:flex;align-items:center;gap:9px}footer b{color:var(--text);font:700 16px var(--sans);letter-spacing:-.06em}
+dialog{z-index:4;width:min(540px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:19px;color:var(--text);background:#1e2b24;border:1px solid #647d6d;border-radius:14px;box-shadow:0 12px 60px #0009}dialog::backdrop{background:rgba(6,14,11,.78)}.dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}.dialog-head h2{font-size:25px;letter-spacing:-.06em}.close{font-size:21px;padding:0;width:40px;line-height:1}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.form-grid .all{grid-column:1/-1}label{font-size:13px;font-weight:650}input:not([type=range]),select,textarea{background:#131e19;border:1px solid #607569;color:var(--text);border-radius:7px;min-height:37px;padding:7px 9px}form input:not([type=range]),form select,form textarea{display:block;width:100%;margin-top:4px}form textarea{resize:vertical;font:13px/1.45 var(--mono);min-height:100px}form label[for=import-text]{display:block;margin-top:12px}form p,.error{font-size:13px;margin-block:8px}form input[type=file]{font-size:12px}.dialog-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:16px}.spacer{flex:1}.error{color:#ffd2d2}.status{position:fixed;z-index:5;right:17px;bottom:17px;margin:0;max-width:calc(100vw - 34px);padding:10px 13px;border:1px solid #73976e;border-radius:9px;background:#293f31;color:var(--text);font-weight:600;box-shadow:0 8px 28px #0007}
+@media(max-width:1050px){.top-inner,main,footer{padding-inline:28px}.intro{min-height:181px}.grid{grid-template-columns:minmax(0,1fr) minmax(232px,.42fr)}}
+@media(max-width:760px){.top-inner,main,footer{padding-inline:16px}.top-inner{height:56px}.top-right{gap:11px}.intro{min-height:148px;gap:12px}.intro-art{min-width:108px}.intro-art span{display:none}.grid{grid-template-columns:minmax(0,1fr)}.events{max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.event{grid-template-columns:1fr;gap:2px}.method{grid-template-columns:1fr}.ledger-table th:last-child,.ledger-table td:last-child{width:15%}}
+@media(max-width:520px){.intro h1{font-size:clamp(36px,10.3vw,58px)}.intro-art{display:none}.intro{min-height:0;padding-block:23px}.top-right .offline{display:none}.planbar{padding-block:13px;gap:8px}.plantitle h2{font-size:21px}.actions{gap:5px}.btn{padding:7px 9px;min-height:42px;font-size:12px}.stat{padding:9px 7px}.readout{gap:4px}.stat .eyebrow{font-size:9px;letter-spacing:0}.stat .num{font-size:clamp(13px,3.7vw,20px);letter-spacing:-.055em}.stat .muted{font-size:10px;line-height:1.3}.panel-head{padding:12px 10px 9px}.panel h3{font-size:19px}.chart-figure{padding-inline:10px}.plot{grid-template-columns:2.45em minmax(0,1fr);gap:4px}.plot-labels{font-size:9px;margin-right:4px}.axis{margin-left:calc(2.45em + 4px);font-size:9px}.axis span:nth-child(even){display:none}.scrub{padding-inline:10px}.datebox{flex:1}.datebox input{width:100%;font-size:12px}.focus-event{margin-inline:9px}.events{padding-inline:7px}.ledger-table{display:block}.ledger-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.ledger-table tbody{display:block}.ledger-table tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;padding:8px;align-items:center}.ledger-table tr th:first-child,.ledger-table tr td:last-child{width:auto;padding:4px}.ledger-table tr th:first-child{grid-column:1/4;grid-row:1}.ledger-table tr td:last-child{grid-column:4;grid-row:1/3}.ledger-table td{padding:4px;font-size:12px}.ledger-table td[data-title]::before{content:attr(data-title);display:block;color:var(--muted);font:10px var(--sans)}.method{padding:12px}}
+@media(max-width:345px){.top-inner,main,footer{padding-inline:10px}.form-grid{grid-template-columns:minmax(0,1fr)}.daynav .btn{font-size:10px}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to workspace</a>
+<header class="top"><div class="top-inner">
+ <a class="brand" href="#top" aria-label="Cliffdial home">
+ <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#c7ff87"/><path d="M8 27h7v-6l8-6v-5h5M8 21h5m10 5h5" stroke="#101b16" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="10" r="2" fill="#101b16"/></svg>
+ <b>cliffdial</b></a>
+ <div class="top-right"><span class="offline"><i></i> OFFLINE WORKSPACE</span><a class="method-link" href="#method">Method</a></div>
+</div></header>
+<main id="main">
+<section class="intro" id="top" aria-labelledby="title">
+ <div><div class="eyebrow"><span>01</span> / ERC-20 VESTING</div>
+ <h1 id="title">Read the unlocks.</h1>
+ <p>See when token allocations vest, which cliffs cause a jump, and exactly how much changes at any second.</p></div>
+ <div class="intro-art" aria-hidden="true"><svg viewBox="0 0 330 128" preserveAspectRatio="xMidYMid meet">
+  <defs><pattern id="hero-grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0v16" fill="none" stroke="#668574" opacity=".27"/></pattern><linearGradient id="hero-shine"><stop stop-color="#44725c" stop-opacity=".03"/><stop offset="1" stop-color="#c7ff87" stop-opacity=".48"/></linearGradient></defs>
+  <path d="M0 0h330v128H0z" fill="url(#hero-grid)"/>
+  <path d="M7 105h67l47-17V64l53-16h40V19h26l66-15v72l-66 17h-26v21h-40l-53 12H7z" fill="url(#hero-shine)" stroke="#507864" stroke-width="1"/>
+  <path d="M7 105h67l47-17V64l53-16h40V19h26l66-15" fill="none" stroke="#c7ff87" stroke-width="2"/>
+  <path d="M121 64v64M214 19v109" stroke="#c7ff87" stroke-dasharray="2 5" opacity=".65"/>
+  <circle cx="214" cy="19" r="8" fill="#c7ff87" opacity=".2"/><circle cx="214" cy="19" r="3.5" fill="#c7ff87"/><circle cx="121" cy="64" r="3" fill="#c7ff87"/>
+ </svg><span>MODEL VIEW / UTC</span></div>
+</section>
+
+<section class="work" aria-label="Vesting workspace">
+ <div class="planbar">
+  <div class="plan-info"><div class="eyebrow muted" id="plan-tag">SYNTHETIC EXAMPLE</div><div class="plantitle"><h2 id="plan-name">NOVA allocation</h2><span class="token" id="token">NOVA</span></div></div>
+  <div class="actions"><button type="button" id="new-plan" class="btn quiet">New plan</button><button type="button" id="demo" class="btn quiet">Load demo</button><button type="button" id="settings" class="btn quiet">Token details</button><button type="button" id="import" class="btn">Import JSON <span aria-hidden="true">↗</span></button><button type="button" id="add" class="btn primary"><span aria-hidden="true">+</span> Add grant</button></div>
+ </div>
+ <div class="readout" aria-label="At the selected time">
+  <article class="stat"><div class="eyebrow">VESTED</div><b id="vested-total" class="num">—</b><div id="vested-note" class="muted"></div></article>
+  <article class="stat"><div class="eyebrow">STILL LOCKED</div><b id="locked-total" class="num">—</b><div id="locked-note" class="muted"></div></article>
+  <article class="stat accent"><div class="eyebrow">VESTING IN NEXT 24H</div><b id="day-total" class="num">—</b><div class="muted">Change after the selected second</div></article>
+ </div>
+ <div class="grid">
+  <article class="panel timeline" aria-labelledby="timeline-title">
+   <div class="panel-head"><div><span class="eyebrow muted">01 / TIMELINE</span><h3 id="timeline-title">Vesting curve</h3></div><span class="unit">STACKED · % OF PLAN</span></div>
+   <figure class="chart-figure">
+    <figcaption class="sr">Cumulative vesting by grant. Use the time slider or select a milestone to read exact amounts.</figcaption>
+    <div class="plot">
+     <div class="plot-labels" aria-hidden="true"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+     <div id="plot-area">
+      <svg id="curve" viewBox="0 0 900 240" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div id="plot-date" aria-hidden="true"></div>
+     </div>
+    </div>
+    <div id="axis" class="axis" aria-hidden="true"></div>
+   </figure>
+   <div class="scrub">
+    <div class="scrub-head"><label for="cursor">Inspect a moment</label><span class="muted">UTC</span></div>
+    <input type="range" id="cursor" min="0" max="1" value="0" aria-describedby="cursor-help">
+    <span id="cursor-help" class="sr">Use arrows to move by one second or Page Up and Page Down to move a day. You can also enter an exact UTC time.</span>
+    <div class="scrub-tail">
+     <div class="datebox"><label class="sr" for="asof">Exact time in UTC</label><input type="datetime-local" id="asof" step="1"></div>
+     <div class="daynav"><button type="button" class="btn quiet" id="back-day" aria-label="1d earlier (previous day)"><span aria-hidden="true">←</span> 1d</button><button type="button" class="btn quiet" id="next-day" aria-label="1d later (next day)">1d <span aria-hidden="true">→</span></button></div>
+    </div>
+    <p id="date-error" class="error" role="status" hidden></p>
+   </div>
+  </article>
+  <aside class="panel milestones" aria-labelledby="milestone-title">
+   <div class="panel-head"><div><span class="eyebrow muted">02 / DATES</span><h3 id="milestone-title">Milestones</h3></div><span class="unit">UTC</span></div>
+   <div id="focus-event" class="focus-event"></div>
+   <ol id="events" class="events" aria-label="Schedule dates"></ol>
+  </aside>
+ </div>
+ <article class="panel ledger" aria-labelledby="ledger-title">
+  <div class="panel-head export-head"><div><span class="eyebrow muted">03 / AS OF CURSOR</span><h3 id="ledger-title">Grant breakdown</h3></div>
+   <div class="actions"><button type="button" class="btn quiet" id="save-plan">Save plan JSON</button><button type="button" class="btn quiet" id="save-snapshot">Snapshot JSON</button><button type="button" class="btn" id="save-csv">Snapshot CSV <span aria-hidden="true">↓</span></button></div>
+  </div>
+  <table class="ledger-table">
+  <caption class="sr">Amounts in token units, exact to the smallest unit.</caption>
+  <thead><tr><th scope="col">Grant</th><th scope="col">Allocated</th><th scope="col">Vested</th><th scope="col">Locked</th><th scope="col">Manage</th></tr></thead>
+  <tbody id="rows"></tbody>
+  </table>
+ </article>
+</section>
+<section id="method" class="method panel" aria-labelledby="method-title">
+ <div><span class="eyebrow muted">04 / READING THE MODEL</span><h3 id="method-title">What these numbers mean</h3></div>
+ <div class="method-copy"><p><b>Accrued cliff:</b> zero up to the cliff. At the cliff, earlier linear accrual vests at once. <b>Delayed linear:</b> accrual starts at the cliff at zero. <b>Timelock:</b> everything vests at one timestamp.</p>
+ <p>All timestamps are UTC. Vesting means a modeled entitlement, not a claim or a balance. This tool assumes a fixed allocation and does not read contracts, deposits, revocations, or releases. The chart is rounded for drawing; snapshot values use exact integer token units.</p></div>
+</section>
+</main>
+<footer><div><b>cliffdial</b><span>Vesting models, not market forecasts.</span></div><span>LOCAL FILE · NO ACCOUNT · NO NETWORK</span></footer>
+
+<dialog id="editor" aria-labelledby="editor-title">
+ <form id="grant-form">
+  <div class="dialog-head"><div><div class="eyebrow muted">GRANT SETTINGS</div><h2 id="editor-title">Add grant</h2></div><button type="button" class="btn quiet close" aria-label="Close grant editor">×</button></div>
+  <div class="form-grid">
+   <label>Grant name<input id="grant-label" maxlength="32" required placeholder="Early contributors"></label>
+   <label>Allocation (<span id="grant-symbol"></span>)<input id="grant-amount" maxlength="101" inputmode="decimal" required placeholder="1250000"></label>
+   <label class="all">Vesting model<select id="grant-model"><option value="accrued">Accrued cliff</option><option value="delayed">Delayed linear</option><option value="timelock">Timelock</option></select></label>
+   <p id="model-note" class="all muted"></p>
+   <label><span id="grant-start-label">Start (UTC)</span><input type="datetime-local" id="grant-start" step="1" required></label>
+   <label id="cliff-field">Cliff (UTC)<input type="datetime-local" id="grant-cliff" step="1" required></label>
+   <label id="end-field">End (UTC)<input type="datetime-local" id="grant-end" step="1" required></label>
+  </div>
+  <p id="grant-error" class="error" role="status" hidden></p>
+  <div class="dialog-actions"><button type="button" id="remove" class="btn danger" hidden>Remove grant</button><span class="spacer"></span><button type="button" class="btn cancel">Cancel</button><button type="submit" class="btn primary">Save grant</button></div>
+ </form>
+</dialog>
+<dialog id="token-editor" aria-labelledby="token-title">
+ <form id="token-form">
+ <div class="dialog-head"><div><div class="eyebrow muted">PLAN SETTINGS</div><h2 id="token-title">Token details</h2></div><button type="button" class="btn quiet close" aria-label="Close token details">×</button></div>
+ <div class="form-grid">
+  <label class="all">Plan name<input id="token-name-input" required maxlength="42"></label>
+  <label>Token symbol<input id="token-symbol-input" required maxlength="10"></label>
+  <label>Token decimals<input type="number" min="0" max="36" step="1" id="token-decimals-input" required></label>
+ </div>
+ <p class="muted" id="token-help">Changing decimals keeps token amounts as written. A smaller precision may require editing some grants first.</p>
+ <p id="token-error" class="error" role="status" hidden></p>
+ <div class="dialog-actions"><span class="spacer"></span><button type="button" class="btn cancel">Cancel</button><button type="submit" class="btn primary" id="token-save">Save details</button></div>
+ </form>
+</dialog>
+<dialog id="importer" aria-labelledby="import-title">
+ <form id="import-form">
+  <div class="dialog-head"><div><div class="eyebrow muted">REPLACE WORKSPACE</div><h2 id="import-title">Import a plan</h2></div><button type="button" class="btn quiet close" aria-label="Close import">×</button></div>
+  <p class="muted">Choose a local Cliffdial JSON file or paste its contents. Invalid imports never change your workspace. Use Save plan JSON first if you want to keep these edits.</p>
+  <label for="import-file">Plan file</label><input type="file" id="import-file" accept=".json,application/json">
+  <label for="import-text">Plan JSON</label><textarea rows="8" id="import-text" spellcheck="false" maxlength="250000" placeholder='{"schema":"cliffdial/1", …}'></textarea>
+  <p id="import-error" class="error" role="status" hidden></p>
+  <div class="dialog-actions"><span class="spacer"></span><button type="button" class="btn cancel">Cancel</button><button type="submit" class="btn primary">Load plan</button></div>
+ </form>
+</dialog>
+<dialog id="resetter" aria-labelledby="reset-title">
+ <div class="dialog-head"><div><div class="eyebrow muted">REPLACE WORKSPACE</div><h2 id="reset-title">Load the demo?</h2></div><button type="button" class="btn quiet close" aria-label="Close demo confirmation">×</button></div>
+ <p>Your changes will be replaced by the original synthetic NOVA example.</p>
+ <div class="dialog-actions"><span class="spacer"></span><button type="button" class="btn cancel">Cancel</button><button type="button" class="btn primary" id="reset-confirm">Replace with demo</button></div>
+</dialog>
+<p id="status" role="status" class="status" hidden></p>
+<script>(function(scope){
+'use strict';
+const DAY=86400, MIN=0, MAX=7258118400, SPAN=30*366*DAY, UINT=(1n<<256n)-1n;
+const MODEL=Object.freeze({accrued:'Accrued cliff',delayed:'Delayed linear',timelock:'Timelock'});
+const SAMPLE=Object.freeze({
+  schema:'cliffdial/1',name:'NOVA allocation',symbol:'NOVA',decimals:18,
+  grants:[
+    {label:'Core team',amount:'4800000',model:'accrued',start:'2026-01-01',cliff:'2026-07-01',end:'2028-01-01'},
+    {label:'Ecosystem',amount:'3600000',model:'accrued',start:'2026-01-01',cliff:'2026-01-01',end:'2027-07-01'},
+    {label:'Contributors',amount:'2400000',model:'delayed',start:'2026-01-01',cliff:'2026-10-01',end:'2028-07-01'},
+    {label:'Launch reserve',amount:'1200000',model:'timelock',start:'2026-07-01',cliff:'2026-07-01',end:'2026-07-01'}
+  ]
+});
+function parseDate(value){
+  if(typeof value!=='string') throw Error('Use a UTC date.');
+  const m=/^(\d{4}-\d\d-\d\d)(?:T(\d\d:\d\d(?::\d\d)?)(Z)?)?(?![\s\S])/.exec(value);
+  if(!m || (m[2] && !m[3])) throw Error('Use YYYY-MM-DD or YYYY-MM-DDTHH:mm:ssZ (UTC).');
+  const target=m[1]+'T'+(m[2] ? m[2]+(m[2].length===5?':00':'') : '00:00:00')+'.000Z';
+  const n=Date.parse(target);
+  if(!Number.isFinite(n)||n/1000<MIN||n/1000>MAX||new Date(n).toISOString()!==target) throw Error('Use a real UTC date between 1970 and 2200.');
+  return n/1000;
+}
+function iso(ts){ return new Date(ts*1000).toISOString().replace('.000Z','Z'); }
+function utcInput(ts){ return iso(ts).slice(0,-1); }
+function parseAmount(value,d){
+  if(typeof value!=='string' || value.length>101 || !/^(?:0|[1-9]\d*)(?:\.\d+)?(?![\s\S])/.test(value)) throw Error('Use a decimal string without grouping or an exponent.');
+  const [whole,frac='']=value.split('.');
+  if(frac.length>d) throw Error('Too many digits after the decimal point for this token.');
+  const raw=BigInt(whole+frac.padEnd(d,'0'));
+  if(raw<=0n || raw>UINT) throw Error('Allocation must be positive and fit in a uint256.');
+  return raw;
+}
+function exact(n,d){
+  const s=n.toString().padStart(d+1,'0');
+  if(!d) return s;
+  const frac=s.slice(-d).replace(/0+$/,'');
+  return s.slice(0,-d)+(frac?'.'+frac:'');
+}
+function tidy(s, label, max){
+  if(typeof s!=='string' || !s.trim() || s.trim().length>max || /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(s)) throw Error(label+' must be 1–'+max+' characters with no control characters.');
+  return s.trim();
+}
+function validate(input){
+  if(!input||typeof input!=='object'||input.schema!=='cliffdial/1') throw Error('Expected a Cliffdial plan with schema "cliffdial/1".');
+  const name=tidy(input.name,'Plan name',42), symbol=tidy(input.symbol,'Token symbol',10), decimals=input.decimals;
+  if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,9}$/.test(symbol)) throw Error('Use 1–10 ASCII letters, digits, periods, underscores or hyphens for the symbol.');
+  if(!Number.isInteger(decimals)||decimals<0||decimals>36) throw Error('Token decimals must be an integer from 0 to 36.');
+  if(!Array.isArray(input.grants)||input.grants.length<1||input.grants.length>24) throw Error('A plan needs 1 to 24 grants.');
+  let total=0n, labels=new Set();
+  const grants=input.grants.map((g,i)=>{
+    try{
+      if(!g||typeof g!=='object'||Array.isArray(g)) throw Error('Expected a grant object.');
+      const label=tidy(g.label,'Grant name',32), key=label.toLocaleLowerCase('en-US');
+      if(labels.has(key)) throw Error('Grant names must be unique.');
+      labels.add(key);
+      const {model}=g;
+      if(typeof model!=='string'||!Object.hasOwn(MODEL,model)) throw Error('Unknown vesting model.');
+      const amount=parseAmount(g.amount,decimals);
+      const start=parseDate(g.start), cliff=parseDate(g.cliff), end=parseDate(g.end);
+      if(cliff<start || end<cliff) throw Error('Dates must follow start ≤ cliff ≤ end.');
+      if(model==='timelock' && start!==end) throw Error('A timelock uses the same timestamp for start, cliff and end.');
+      if(model!=='timelock' && start===end) throw Error('A linear schedule needs a duration; use Timelock for a single release.');
+      if(model==='delayed' && cliff===end) throw Error('Delayed linear needs some time after the cliff.');
+      total+=amount;
+      return {label,model,amount,start,cliff,end};
+    }catch(e){throw Error('Grant '+(i+1)+': '+e.message);}
+  });
+  if(total>UINT) throw Error('Sum of allocations exceeds uint256.');
+  const start=Math.min(...grants.map(g=>g.start)), end=Math.max(...grants.map(g=>g.end));
+  if(end-start>SPAN) throw Error('The plan cannot span more than 30 years (30 × 366 days).');
+  return {name,symbol,decimals,grants,start,end,total};
+}
+function normalized(p){
+  return {schema:'cliffdial/1',name:p.name,symbol:p.symbol,decimals:p.decimals,grants:p.grants.map(g=>({
+    label:g.label,amount:exact(g.amount,p.decimals),model:g.model,start:iso(g.start),cliff:iso(g.cliff),end:iso(g.end)
+  }))};
+}
+function vested(g,t){
+  if(t<g.cliff) return 0n;
+  if(t>=g.end) return g.amount;
+  const base=g.model==='delayed'?g.cliff:g.start;
+  return g.amount*BigInt(t-base)/BigInt(g.end-base);
+}
+function point(p,t){
+  const rows=p.grants.map(g=>vested(g,t));
+  const total=rows.reduce((a,b)=>a+b,0n);
+  return {rows,total,locked:p.total-total};
+}
+function basis(n,d){return d?Number(n*10000n/d):0;}
+function events(p){
+  const map=new Map();
+  function add(g,at,kind,i){
+    if(!map.has(at))map.set(at,{at,items:[]});
+    map.get(at).items.push({label:g.label,kind,i,jump:vested(g,at)-vested(g,at-1)});
+  }
+  p.grants.forEach((g,i)=>{
+    if(g.model==='timelock') return add(g,g.end,'Unlock',i);
+    if(g.model==='accrued'){
+      add(g,g.start,'Start',i);
+      if(g.cliff>g.start && g.cliff<g.end) add(g,g.cliff,'Cliff',i);
+      if(g.cliff===g.end) return add(g,g.end,'Cliff / end',i);
+    }else{
+      add(g,g.cliff,g.cliff===g.start?'Start':'Linear begins',i);
+    }
+    add(g,g.end,'End',i);
+  });
+  return [...map.values()].sort((a,b)=>a.at-b.at).map(e=>({...e,jump:e.items.reduce((n,it)=>n+((it.kind==='Cliff'||it.kind==='Cliff / end'||it.kind==='Unlock')?it.jump:0n),0n)}));
+}
+function series(p,from,to,marks){
+  const times=new Set([from,to]);
+  for(let i=1;i<112;i++)times.add(from+Math.round((to-from)*i/112));
+  for(const {at} of marks){
+    if(at>=from&&at<=to)times.add(at);
+    if(at>from&&at<=to)times.add(at-1);
+  }
+  return [...times].sort((a,b)=>a-b).map(at=>({at,...point(p,at)}));
+}
+function exportPoint(p,at){
+  const a=point(p,at), b=point(p,at+DAY);
+  return {schema:'cliffdial-snapshot/1',plan:p.name,symbol:p.symbol,decimals:p.decimals,asOfUtc:iso(at),
+    notes:'Model output, not on-chain state. 24h change is vested at as-of + 24 hours minus vested at as-of.',
+    totalAllocationRaw:p.total.toString(),vestedRaw:a.total.toString(),lockedRaw:a.locked.toString(),next24hRaw:(b.total-a.total).toString(),
+    grants:p.grants.map((g,i)=>({label:g.label,model:g.model,allocatedRaw:g.amount.toString(),vestedRaw:a.rows[i].toString(),lockedRaw:(g.amount-a.rows[i]).toString(),next24hRaw:(b.rows[i]-a.rows[i]).toString()}))
+  };
+}
+function spreadsheet(s){
+  s=String(s);
+  if(/^\s*[=+\-@]/.test(s))s="'"+s;
+  return '"'+s.replace(/"/g,'""')+'"';
+}
+function exportCsv(p,at){
+  const out=exportPoint(p,at);
+  const fields=['as_of_utc','symbol','decimals','grant','model','allocated_raw','vested_raw','locked_raw','next_24h_raw'];
+  return [fields.join(','),...out.grants.map(x=>[
+    spreadsheet(out.asOfUtc),spreadsheet(out.symbol),out.decimals,spreadsheet(x.label),spreadsheet(x.model),x.allocatedRaw,x.vestedRaw,x.lockedRaw,x.next24hRaw
+  ].join(','))].join('\r\n')+'\r\n';
+}
+const api={DAY,MIN,MAX,UINT,MODEL,SAMPLE,parseDate,iso,utcInput,parseAmount,exact,validate,normalized,vested,point,basis,events,series,exportPoint,exportCsv};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+else scope.CliffCore=api;
+})(globalThis);</script>
+<script>(()=>{
+'use strict';
+const C=globalThis.CliffCore, $=id=>document.getElementById(id), el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;};
+const COLORS=['#9ae6a1','#4fb9a0','#d4aeff','#ffbc77','#76c9ff','#f4a8bf','#a8c7e9','#d1d470','#d7ae88','#91d0cd','#e2baed','#b8cfa7'];
+const MONTH=new Intl.DateTimeFormat('en',{month:'short',year:'2-digit',timeZone:'UTC'});
+const SHORT=new Intl.DateTimeFormat('en',{month:'short',day:'numeric',year:'2-digit',timeZone:'UTC'});
+const LONG=new Intl.DateTimeFormat('en',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+const NS='http://www.w3.org/2000/svg';
+function s(tag,attrs){const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;}
+const demoAt=C.parseDate('2026-07-01');
+let plan=C.validate(C.SAMPLE), at=demoAt, milestones=[], from=0, to=1, dirty=false, isDemo=true, editIndex=-1, creating=null, newMode=false, fileRead=0, toast=0;
+const eventNodes=[], rowNodes=[];
+const cursorLine=s('line',{class:'cursor',x1:0,x2:0,y1:0,y2:240});
+const cursorDot=s('circle',{class:'cursor-dot',cx:0,cy:240,r:4});
+const color=i=>COLORS[i%COLORS.length], short=t=>SHORT.format(t*1000), long=t=>LONG.format(t*1000);
+const qty=n=>C.exact(n,plan.decimals);
+function grouped(n){const [w,d]=qty(n).split('.');return w.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(d?'.'+d:'');}
+function compact(n){
+ const a=qty(n), w=a.split('.')[0];
+ if(w.length>15){
+   const digits=a.replace('.','').slice(0,3);
+   return digits[0]+'.'+digits.slice(1)+'e'+(w.length-1);
+ }
+ const list=[[12,'T'],[9,'B'],[6,'M'],[3,'k']];
+ for(const [k,label] of list){
+   if(w.length>k) {
+     const d=w.slice(0,-k), f=w.slice(-k,-k+2).replace(/0+$/,'');
+     return d+(f?'.'+f:'')+label;
+   }
+ }
+ if(a.length<=10)return a;
+ return a.startsWith('0.000000')&&n>0n?'< 0.000001':a.slice(0,9).replace(/0+$/,'').replace(/\.$/,'')+'…';
+}
+function pct(b){return (b/100).toFixed(b%100===0?0:2)+'%';}
+function announce(t){const n=$('status');n.hidden=false;n.textContent=t;clearTimeout(toast);toast=setTimeout(()=>{n.hidden=true;},2800);}
+function err(id,value){const n=$(id);n.hidden=!value;n.textContent=value||'';}
+function setPlan(input,options={}){
+ const next=C.validate(input);
+ plan=next;
+ if(options.demo){isDemo=true;dirty=false;}else{isDemo=false;dirty=true;}
+ rebuild(options.at??at);
+}
+function svgX(t){return 900*(t-from)/(to-from);}
+function plotY(raw){return 240-240*C.basis(raw,plan.total)/10000;}
+function svgP(t,v){return svgX(t).toFixed(2)+' '+plotY(v).toFixed(2);}
+function rebuildPlot(){
+ const svg=$('curve');svg.replaceChildren();
+ const grid=s('g',{});
+ for(let i=0;i<=4;i++)grid.append(s('line',{class:'gridline',x1:0,x2:900,y1:60*i,y2:60*i}));
+ for(const e of milestones)grid.append(s('line',{class:'milestone-line',x1:svgX(e.at),x2:svgX(e.at),y1:0,y2:240}));
+ const points=C.series(plan,from,to,milestones);
+ const layers=s('g',{}), defs=s('defs',{}), lower=points.map(()=>0n);
+ plan.grants.forEach((g,i)=>{
+  const key='fill'+i;
+  const upper=points.map((p,j)=>lower[j]+p.rows[i]);
+  const gradient=s('linearGradient',{id:key,x1:0,x2:0,y1:0,y2:1,gradientUnits:'objectBoundingBox'});
+  gradient.append(s('stop',{offset:0,'stop-color':color(i),'stop-opacity':'.75'}),s('stop',{offset:1,'stop-color':color(i),'stop-opacity':'.38'}));
+  defs.append(gradient);
+  const up=points.map((v,j)=>svgP(v.at,upper[j])), down=points.map((v,j)=>svgP(v.at,lower[j])).reverse();
+  layers.append(s('path',{class:'area',d:'M'+up.join('L')+'L'+down.join('L')+'Z',fill:'url(#'+key+')',stroke:color(i),'stroke-opacity':'.76'}));
+  upper.forEach((v,j)=>{lower[j]=v;});
+ });
+ const sum=s('path',{class:'outline',d:'M'+points.map(p=>svgP(p.at,p.total)).join('L')});
+ svg.append(defs,grid,layers,sum,cursorLine,cursorDot);
+ const axis=$('axis');
+ axis.replaceChildren(...[0,.25,.5,.75,1].map(f=>{const n=el('span','',MONTH.format((from+(to-from)*f)*1000));n.style.left=(f*100)+'%';return n;}));
+}
+function datesList(){
+ eventNodes.length=0;
+ const list=$('events');
+ list.replaceChildren(...milestones.map(e=>{
+   const li=el('li'), btn=el('button','event');
+   btn.type='button';
+   const date=el('time','',short(e.at));
+   date.dateTime=C.iso(e.at);
+   const line=e.items.map(x=>x.label+' / '+x.kind).join(' · ');
+   const details=el('span','details',line);
+   btn.title=C.iso(e.at);
+   btn.append(date,details);
+   btn.addEventListener('click',()=>setTime(e.at));
+   li.append(btn);
+   eventNodes.push(btn);
+   return li;
+ }));
+}
+function rowsList(){
+ rowNodes.length=0;
+ $('rows').replaceChildren(...plan.grants.map((g,i)=>{
+   const tr=el('tr'), label=el('th');label.scope='row';
+   const grant=el('span','grant'), swatch=el('span','swatch'), text=el('span','',g.label);
+   swatch.style.background=color(i);swatch.setAttribute('aria-hidden','true');
+   text.append(el('small','',C.MODEL[g.model]));
+   grant.append(swatch,text);label.append(grant);
+   const allocation=el('td','allocated',grouped(g.amount)), vested=el('td','vested'), val=el('strong'), locked=el('td','locked');
+   allocation.dataset.title='Allocated';vested.dataset.title='Vested';locked.dataset.title='Locked';
+   vested.append(val);
+   const controls=el('td'), btn=el('button','btn quiet edit-btn','Edit');
+   btn.type='button';btn.setAttribute('aria-label','Edit '+g.label);
+   btn.addEventListener('click',()=>openEdit(i));controls.append(btn);
+   tr.append(label,allocation,vested,locked,controls);rowNodes.push({val,locked});
+   return tr;
+ }));
+}
+function updateCard(id,raw){
+ const n=$(id);
+ n.textContent=compact(raw)+' '+plan.symbol;
+ n.title=grouped(raw)+' '+plan.symbol;
+}
+function setTime(next){
+ if(!Number.isSafeInteger(next))return;
+ at=Math.max(from,Math.min(to,next));
+ const a=C.point(plan,at), b=C.point(plan,at+C.DAY);
+ $('cursor').value=String(at);$('cursor').setAttribute('aria-valuetext',C.iso(at)+'; vested '+grouped(a.total)+' '+plan.symbol);
+ $('asof').value=C.utcInput(at);err('date-error',null);
+ $('back-day').disabled=at<=from;$('next-day').disabled=at>=to;
+ updateCard('vested-total',a.total);updateCard('locked-total',a.locked);updateCard('day-total',b.total-a.total);
+ const rounded=Number((a.total*10000n+plan.total/2n)/plan.total);
+ $('vested-note').textContent=pct(rounded)+' of '+grouped(plan.total)+' '+plan.symbol;
+ $('locked-note').textContent=pct(10000-rounded)+' of the modeled allocation';
+ rowNodes.forEach((n,i)=>{n.val.textContent=grouped(a.rows[i]);n.locked.textContent=grouped(plan.grants[i].amount-a.rows[i]);});
+ const f=$('focus-event');
+ const current=milestones.find(e=>e.at===at);
+ const focus=current||milestones.find(e=>e.at>at);
+ const kicker=el('div','eyebrow muted',current?'AT CURSOR':focus?'NEXT MILESTONE':'AFTER LAST MILESTONE');
+ if(focus){
+   const secondary=focus.jump>0n?grouped(focus.jump)+' '+plan.symbol+' at cliff / timelock':focus.items.map(x=>x.label+' / '+x.kind).join(' · ');
+   f.replaceChildren(kicker,el('b','',long(focus.at)),el('small','',secondary));
+ }else f.replaceChildren(kicker,el('b','','Fully vested'),el('small','','All modeled grants have ended.'));
+ for(let i=0;i<eventNodes.length;i++){
+   if(milestones[i].at===at)eventNodes[i].setAttribute('aria-current','date');else eventNodes[i].removeAttribute('aria-current');
+ }
+ const sx=svgX(at), sy=Math.max(4,Math.min(236,plotY(a.total)));
+ cursorLine.setAttribute('x1',sx);cursorLine.setAttribute('x2',sx);
+ cursorDot.setAttribute('cx',Math.max(4,Math.min(896,sx)));cursorDot.setAttribute('cy',sy);
+ alignChip(sx);
+}
+function alignChip(sx=svgX(at)){
+ const chip=$('plot-date');
+ chip.textContent=short(at);
+ const room=Math.max(0,$('plot-area').clientWidth-chip.offsetWidth-5);
+ chip.style.left=Math.max(4,Math.min(room,$('plot-area').clientWidth*sx/900+6))+'px';
+}
+function rebuild(time){
+ const pad=Math.max(C.DAY,Math.round((plan.end-plan.start)*0.035));
+ from=Math.max(C.MIN,plan.start-pad);
+ to=Math.min(C.MAX,plan.end+pad);
+ milestones=C.events(plan);
+ $('plan-tag').textContent=isDemo?'SYNTHETIC EXAMPLE':'CURRENT WORKSPACE';
+ $('token').textContent=plan.symbol;$('plan-name').textContent=plan.name;
+ $('add').disabled=plan.grants.length>=24;
+ $('cursor').min=String(from);$('cursor').max=String(to);
+ rebuildPlot();datesList();rowsList();setTime(time);
+}
+$('cursor').addEventListener('input',e=>setTime(Number(e.target.value)));
+$('cursor').addEventListener('keydown',e=>{if(e.key==='PageUp'||e.key==='PageDown'){e.preventDefault();setTime(at+(e.key==='PageUp'?C.DAY:-C.DAY));}});
+$('back-day').addEventListener('click',()=>setTime(at-C.DAY));
+$('next-day').addEventListener('click',()=>setTime(at+C.DAY));
+const plot=$('curve');
+plot.addEventListener('click',e=>{
+ const box=plot.getBoundingClientRect();
+ if(!box.width)return;
+ setTime(from+Math.round((to-from)*(e.clientX-box.left)/box.width));
+});
+$('asof').addEventListener('change',e=>{
+ try{
+  const n=C.parseDate(e.target.value+'Z');
+  if(n<from||n>to)throw Error('Choose a time inside the plotted window: '+long(from)+' to '+long(to)+'.');
+  setTime(n);
+ }catch(ex){err('date-error',ex.message);}
+});
+new ResizeObserver(()=>alignChip()).observe($('plot-area'));
+
+const editor=$('editor'), tok=$('token-editor'), imp=$('importer'), reset=$('resetter');
+for(const d of [editor,tok,imp,reset])for(const b of d.querySelectorAll('.cancel,.close'))b.addEventListener('click',()=>d.close());
+const modelHelp={
+ accrued:'Vests zero before the cliff, then includes accrual since start.',
+ delayed:'Vests zero at the cliff. Linear accrual begins after that timestamp.',
+ timelock:'Vests the entire allocation at a single instant.'
+};
+function updateModel(){
+ const k=$('grant-model').value;
+ $('model-note').textContent=modelHelp[k];
+ $('grant-start-label').textContent=k==='timelock'?'Unlock (UTC)':'Start (UTC)';
+ for(const [a,b] of [['cliff-field','grant-cliff'],['end-field','grant-end']]){$(a).hidden=k==='timelock';$(b).disabled=k==='timelock';}
+}
+$('grant-model').addEventListener('change',updateModel);
+function openEdit(i){
+ editIndex=i;
+ const g=plan.grants[i], t=creating?Math.max(C.MIN,Math.min(C.MAX-C.DAY,Math.floor(Date.now()/86400000)*C.DAY)):plan.start;
+ $('editor-title').textContent=creating?'Add first grant':g?'Edit grant':'Add grant';
+ $('grant-symbol').textContent=creating?.symbol??plan.symbol;
+ $('grant-label').value=g?.label??'';
+ $('grant-amount').value=g?qty(g.amount):'';
+ $('grant-model').value=g?.model??'accrued';
+ $('grant-start').value=C.utcInput(g?.start??t);
+ $('grant-cliff').value=C.utcInput(g?.cliff??t);
+ $('grant-end').value=C.utcInput(g?.end??Math.min(C.MAX,t+365*C.DAY));
+ $('remove').hidden=!!creating||!g||plan.grants.length<=1;
+ err('grant-error',null);updateModel();editor.showModal();$('grant-label').focus();
+}
+$('add').addEventListener('click',()=>{creating=null;openEdit(-1);});
+editor.addEventListener('close',()=>{if(!editor.open)creating=null;});
+$('grant-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ try{
+  const out=creating?{...creating,grants:[]}:C.normalized(plan), model=$('grant-model').value, start=$('grant-start').value+'Z';
+  const row={label:$('grant-label').value,amount:$('grant-amount').value,model,start,
+    cliff:model==='timelock'?start:$('grant-cliff').value+'Z', end:model==='timelock'?start:$('grant-end').value+'Z'};
+  if(editIndex===-1)out.grants.push(row);else out.grants[editIndex]=row;
+  const fresh=!!creating;
+  setPlan(out,fresh?{at:C.parseDate(start)}:{});creating=null;editor.close();
+  if(editIndex===-1)$('add').focus();else $('rows').querySelectorAll('button')[editIndex]?.focus();
+  announce(fresh?'New plan created.':editIndex===-1?'Grant added.':'Grant saved.');
+ }catch(ex){err('grant-error',ex.message);}
+});
+$('remove').addEventListener('click',()=>{
+ if(editIndex<0||plan.grants.length<=1)return;
+ const out=C.normalized(plan);out.grants.splice(editIndex,1);setPlan(out);editor.close();$('add').focus();announce('Grant removed from this workspace.');
+});
+function openToken(isNew){
+ newMode=isNew;
+ $('token-title').textContent=isNew?'Start a plan':'Token details';
+ $('token-help').textContent=isNew?'Your current workspace stays until you save the first grant. Save plan JSON before replacing work you want to keep.':'Changing decimals keeps token amounts as written. A smaller precision may require editing some grants first.';
+ $('token-save').textContent=isNew?'Add first grant':'Save details';
+ $('token-name-input').value=isNew?'':plan.name;$('token-symbol-input').value=isNew?'':plan.symbol;$('token-decimals-input').value=isNew?'18':String(plan.decimals);
+ err('token-error',null);tok.showModal();$('token-name-input').focus();
+}
+$('settings').addEventListener('click',()=>openToken(false));
+$('new-plan').addEventListener('click',()=>openToken(true));
+$('token-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ try{
+  const settings={name:$('token-name-input').value,symbol:$('token-symbol-input').value,decimals:$('token-decimals-input').valueAsNumber};
+  if(newMode){
+    C.validate({schema:'cliffdial/1',...settings,grants:[{label:'Placeholder',amount:'1',model:'timelock',start:'2000-01-01',cliff:'2000-01-01',end:'2000-01-01'}]});
+    creating={schema:'cliffdial/1',...settings};
+    tok.close();openEdit(-1);
+  }else{
+    setPlan({...C.normalized(plan),...settings});
+    tok.close();announce('Token details saved.');
+  }
+ }catch(ex){err('token-error',ex.message);}
+});
+$('import').addEventListener('click',()=>{
+ fileRead++;$('import-text').value='';$('import-file').value='';err('import-error',null);imp.showModal();
+});
+$('import-text').addEventListener('input',()=>{fileRead++;err('import-error',null);});
+$('import-file').addEventListener('change',async e=>{
+ const f=e.target.files[0], ticket=++fileRead;
+ if(!f)return;
+ if(f.size>250000){err('import-error','The plan file is larger than 250 KB.');return;}
+ try{const answer=await f.text();if(ticket===fileRead&&imp.open){$('import-text').value=answer;err('import-error',null);}}
+ catch{if(ticket===fileRead)err('import-error','The selected file could not be read.');}
+});
+$('import-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ try{
+   const contents=$('import-text').value;
+   if(!contents.trim())throw Error('Choose a file or paste the plan JSON.');
+   if(contents.length>250000)throw Error('The plan text is too large.');
+   let o;
+   try{o=JSON.parse(contents.replace(/^\ufeff/,''));}catch{throw Error('Could not parse JSON. Check that the plan is complete.');}
+   const checked=C.validate(o);
+   setPlan(o,{at:checked.start});fileRead++;imp.close();announce(checked.grants.length+' grant'+(checked.grants.length===1?'':'s')+' loaded.');
+ }catch(ex){err('import-error',ex.message);}
+});
+function demo(){setPlan(C.SAMPLE,{demo:true,at:demoAt});announce('Original demo loaded.');}
+$('demo').addEventListener('click',()=>{if(dirty)reset.showModal();else demo();});
+$('reset-confirm').addEventListener('click',()=>{reset.close();demo();});
+function download(data,file,mime){
+ const a=el('a');
+ const url=URL.createObjectURL(new Blob([data],{type:mime}));
+ a.download=file;a.href=url;a.hidden=true;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),3000);
+ announce(file+' saved.');
+}
+$('save-plan').addEventListener('click',()=>download(JSON.stringify(C.normalized(plan),null,2)+'\n','cliffdial-plan.json','application/json'));
+$('save-snapshot').addEventListener('click',()=>download(JSON.stringify(C.exportPoint(plan,at),null,2)+'\n','cliffdial-snapshot.json','application/json'));
+$('save-csv').addEventListener('click',()=>download(C.exportCsv(plan,at),'cliffdial-snapshot.csv','text/csv;charset=utf-8'));
+rebuild(at);
+})();</script>
+</body>
+</html>
