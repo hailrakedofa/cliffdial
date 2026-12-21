@@ -23,7 +23,27 @@ dialog{z-index:4;width:min(540px,calc(100% - 24px));max-height:calc(100dvh - 24p
 @media(max-width:1050px){.top-inner,main,footer{padding-inline:28px}.intro{min-height:181px}.grid{grid-template-columns:minmax(0,1fr) minmax(232px,.42fr)}}
 @media(max-width:760px){.top-inner,main,footer{padding-inline:16px}.top-inner{height:56px}.top-right{gap:11px}.intro{min-height:148px;gap:12px}.intro-art{min-width:108px}.intro-art span{display:none}.grid{grid-template-columns:minmax(0,1fr)}.events{max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.event{grid-template-columns:1fr;gap:2px}.method{grid-template-columns:1fr}.ledger-table th:last-child,.ledger-table td:last-child{width:15%}}
 @media(max-width:520px){.intro h1{font-size:clamp(36px,10.3vw,58px)}.intro-art{display:none}.intro{min-height:0;padding-block:23px}.top-right .offline{display:none}.planbar{padding-block:13px;gap:8px}.plantitle h2{font-size:21px}.actions{gap:5px}.btn{padding:7px 9px;min-height:42px;font-size:12px}.stat{padding:9px 7px}.readout{gap:4px}.stat .eyebrow{font-size:9px;letter-spacing:0}.stat .num{font-size:clamp(13px,3.7vw,20px);letter-spacing:-.055em}.stat .muted{font-size:10px;line-height:1.3}.panel-head{padding:12px 10px 9px}.panel h3{font-size:19px}.chart-figure{padding-inline:10px}.plot{grid-template-columns:2.45em minmax(0,1fr);gap:4px}.plot-labels{font-size:9px;margin-right:4px}.axis{margin-left:calc(2.45em + 4px);font-size:9px}.axis span:nth-child(even){display:none}.scrub{padding-inline:10px}.datebox{flex:1}.datebox input{width:100%;font-size:12px}.focus-event{margin-inline:9px}.events{padding-inline:7px}.ledger-table{display:block}.ledger-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.ledger-table tbody{display:block}.ledger-table tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;padding:8px;align-items:center}.ledger-table tr th:first-child,.ledger-table tr td:last-child{width:auto;padding:4px}.ledger-table tr th:first-child{grid-column:1/4;grid-row:1}.ledger-table tr td:last-child{grid-column:4;grid-row:1/3}.ledger-table td{padding:4px;font-size:12px}.ledger-table td[data-title]::before{content:attr(data-title);display:block;color:var(--muted);font:10px var(--sans)}.method{padding:12px}}
-@media(max-width:345px){.top-inner,main,footer{padding-inline:10px}.form-grid{grid-template-columns:minmax(0,1fr)}.daynav .btn{font-size:10px}}</style>
+@media(max-width:345px){.top-inner,main,footer{padding-inline:10px}.form-grid{grid-template-columns:minmax(0,1fr)}.daynav .btn{font-size:10px}}
+
+
+/* Keep the period ledger out of the instant view until it is requested. */
+#period-dialog{width:min(950px,calc(100% - 24px))}
+.period-controls{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:16px 0}
+.period-controls label{min-width:0;flex:1 1 160px}.period-controls input{display:block;width:100%;margin-top:4px}
+.period-summary{background:#22362a;border:1px solid #52734d;border-radius:9px;padding:12px 14px;margin:12px 0}
+.period-summary strong{display:block;margin:4px 0;color:var(--lime);font:650 clamp(17px,2.4vw,23px)/1.3 var(--mono);overflow-wrap:anywhere}
+.period-summary p{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.period-table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left}
+.period-table th,.period-table td{padding:8px 6px;text-align:right;overflow-wrap:anywhere}
+.period-table th:first-child{text-align:left}.period-table thead th{font:600 11px var(--mono);color:var(--muted);text-transform:uppercase}
+.period-table tbody tr{border-top:1px solid var(--line)}.period-table td{font:12px/1.5 var(--mono)}
+.period-table td:last-child{color:var(--lime)}
+@media(max-width:570px){
+ .period-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+ .period-table,.period-table tbody{display:block}.period-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:8px 0}
+ .period-table th:first-child{grid-column:1/-1}.period-table th,.period-table td{padding:0 4px;text-align:left}
+ .period-table td{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:1px 8px}.period-table td::before{content:attr(data-title);font:11px var(--sans);color:var(--muted)}.period-amount{max-width:100%;min-width:0}
+}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to workspace</a>
@@ -91,7 +111,7 @@ dialog{z-index:4;width:min(540px,calc(100% - 24px));max-height:calc(100dvh - 24p
  </div>
  <article class="panel ledger" aria-labelledby="ledger-title">
   <div class="panel-head export-head"><div><span class="eyebrow muted">03 / AS OF CURSOR</span><h3 id="ledger-title">Grant breakdown</h3></div>
-   <div class="actions"><button type="button" class="btn quiet" id="save-plan">Save plan JSON</button><button type="button" class="btn quiet" id="save-snapshot">Snapshot JSON</button><button type="button" class="btn" id="save-csv">Snapshot CSV <span aria-hidden="true">↓</span></button></div>
+   <div class="actions"><button type="button" class="btn" id="open-period">Period report</button><button type="button" class="btn quiet" id="save-plan">Save plan JSON</button><button type="button" class="btn quiet" id="save-snapshot">Snapshot JSON</button><button type="button" class="btn" id="save-csv">Snapshot CSV <span aria-hidden="true">↓</span></button></div>
   </div>
   <table class="ledger-table">
   <caption class="sr">Amounts in token units, exact to the smallest unit.</caption>
@@ -107,6 +127,30 @@ dialog{z-index:4;width:min(540px,calc(100% - 24px));max-height:calc(100dvh - 24p
 </section>
 </main>
 <footer><div><b>cliffdial</b><span>Vesting models, not market forecasts.</span></div><span>LOCAL FILE · NO ACCOUNT · NO NETWORK</span></footer>
+
+<dialog id="period-dialog" aria-labelledby="period-title">
+ <div class="dialog-head"><div><div class="eyebrow muted">UTC CALENDAR</div><h2 id="period-title">Period report</h2></div><button type="button" class="btn quiet close" aria-label="Close period report">×</button></div>
+ <p class="muted">How much vested between two dates? Both days are included, even releases at midnight on the first day.</p>
+ <div class="period-controls">
+  <label for="period-from">Start date (UTC)<input type="date" id="period-from" min="1970-01-01" max="2200-01-01"></label>
+  <label for="period-through">End date (UTC)<input type="date" id="period-through" min="1970-01-01" max="2200-01-01"></label>
+  <button type="button" class="btn quiet" id="cursor-month">Use cursor month</button>
+ </div>
+ <p id="period-error" class="error" role="status" hidden></p>
+ <div id="period-results">
+  <div class="period-summary">
+   <div class="eyebrow muted">NEWLY VESTED</div>
+   <strong id="period-total" aria-live="polite" aria-atomic="true"></strong>
+   <p id="period-components"></p>
+  </div>
+  <table class="period-table">
+   <caption class="sr">Vesting during the selected UTC days, in exact token amounts</caption>
+   <thead><tr><th scope="col">Grant</th><th scope="col">Cliffs / locks</th><th scope="col">Linear accrual</th><th scope="col">Newly vested</th></tr></thead>
+   <tbody id="period-rows"></tbody>
+  </table>
+ </div>
+ <div class="dialog-actions"><button type="button" class="btn quiet cancel">Done</button><span class="spacer"></span><button type="button" class="btn primary" id="save-period">Download period CSV</button></div>
+</dialog>
 
 <dialog id="editor" aria-labelledby="editor-title">
  <form id="grant-form">
@@ -371,6 +415,7 @@ function err(id,value){const n=$(id);n.hidden=!value;n.textContent=value||'';}
 function setPlan(input,options={}){
  const next=C.validate(input);
  plan=next;
+ if(options.at!==undefined||options.demo)periodDates=null;
  if(options.demo){isDemo=true;dirty=false;}else{isDemo=false;dirty=true;}
  rebuild(options.at??at);
 }
@@ -505,7 +550,7 @@ $('asof').addEventListener('change',e=>{
 new ResizeObserver(()=>alignChip()).observe($('plot-area'));
 
 const editor=$('editor'), tok=$('token-editor'), imp=$('importer'), reset=$('resetter');
-for(const d of [editor,tok,imp,reset])for(const b of d.querySelectorAll('.cancel,.close'))b.addEventListener('click',()=>d.close());
+for(const d of [editor,tok,imp,reset,$('period-dialog')])for(const b of d.querySelectorAll('.cancel,.close'))b.addEventListener('click',()=>d.close());
 const modelHelp={
  accrued:'Vests zero before the cliff, then includes accrual since start.',
  delayed:'Vests zero at the cliff. Linear accrual begins after that timestamp.',
@@ -611,6 +656,42 @@ function download(data,file,mime){
 $('save-plan').addEventListener('click',()=>download(JSON.stringify(C.normalized(plan),null,2)+'\n','cliffdial-plan.json','application/json'));
 $('save-snapshot').addEventListener('click',()=>download(JSON.stringify(C.exportPoint(plan,at),null,2)+'\n','cliffdial-snapshot.json','application/json'));
 $('save-csv').addEventListener('click',()=>download(C.exportCsv(plan,at),'cliffdial-snapshot.csv','text/csv;charset=utf-8'));
+// Keep a custom date range when inspecting another cursor or editing grants.
+let periodDates=null;
+function usePeriod(dates){
+ $('period-from').value=dates.from;$('period-through').value=dates.through;renderPeriod();
+}
+function renderPeriod(){
+ const from=$('period-from').value, through=$('period-through').value;
+ try{
+  const r=C.period(plan,from,through);
+  periodDates={from,through};
+  $('period-total').textContent=grouped(r.vested)+' '+plan.symbol;
+  $('period-components').textContent=r.vested===0n?'No vesting falls in these dates.':
+    grouped(r.jump)+' from cliffs and timelocks + '+grouped(r.linear)+' from linear accrual.';
+  $('period-rows').replaceChildren(...r.rows.map(row=>{
+   const tr=el('tr'),h=el('th','',row.label);h.scope='row';tr.append(h);
+   for(const [key,label] of [['jump','Cliffs / locks'],['linear','Linear accrual'],['vested','Newly vested']]){
+    const td=el('td');td.append(el('span','period-amount',grouped(row[key])));td.dataset.title=label;tr.append(td);
+   }
+   return tr;
+  }));
+  err('period-error',null);$('period-results').hidden=false;$('save-period').disabled=false;
+ }catch(ex){
+  $('period-results').hidden=true;$('save-period').disabled=true;err('period-error',ex.message);
+ }
+}
+$('open-period').addEventListener('click',()=>{
+ usePeriod(periodDates||C.cursorMonth(at));$('period-dialog').showModal();$('period-from').focus();
+});
+$('cursor-month').addEventListener('click',()=>usePeriod(C.cursorMonth(at)));
+for(const id of ['period-from','period-through'])$(id).addEventListener('input',renderPeriod);
+$('save-period').addEventListener('click',()=>{
+ const from=$('period-from').value,through=$('period-through').value;
+ try{
+  download(C.periodCsv(plan,from,through),'cliffdial-period-'+from+'--'+through+'.csv','text/csv;charset=utf-8');
+ }catch(ex){renderPeriod();}
+});
 rebuild(at);
 })();</script>
 </body>

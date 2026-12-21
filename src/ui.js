@@ -37,6 +37,7 @@ function err(id,value){const n=$(id);n.hidden=!value;n.textContent=value||'';}
 function setPlan(input,options={}){
  const next=C.validate(input);
  plan=next;
+ if(options.at!==undefined||options.demo)periodDates=null;
  if(options.demo){isDemo=true;dirty=false;}else{isDemo=false;dirty=true;}
  rebuild(options.at??at);
 }
@@ -171,7 +172,7 @@ $('asof').addEventListener('change',e=>{
 new ResizeObserver(()=>alignChip()).observe($('plot-area'));
 
 const editor=$('editor'), tok=$('token-editor'), imp=$('importer'), reset=$('resetter');
-for(const d of [editor,tok,imp,reset])for(const b of d.querySelectorAll('.cancel,.close'))b.addEventListener('click',()=>d.close());
+for(const d of [editor,tok,imp,reset,$('period-dialog')])for(const b of d.querySelectorAll('.cancel,.close'))b.addEventListener('click',()=>d.close());
 const modelHelp={
  accrued:'Vests zero before the cliff, then includes accrual since start.',
  delayed:'Vests zero at the cliff. Linear accrual begins after that timestamp.',
@@ -277,5 +278,41 @@ function download(data,file,mime){
 $('save-plan').addEventListener('click',()=>download(JSON.stringify(C.normalized(plan),null,2)+'\n','cliffdial-plan.json','application/json'));
 $('save-snapshot').addEventListener('click',()=>download(JSON.stringify(C.exportPoint(plan,at),null,2)+'\n','cliffdial-snapshot.json','application/json'));
 $('save-csv').addEventListener('click',()=>download(C.exportCsv(plan,at),'cliffdial-snapshot.csv','text/csv;charset=utf-8'));
+// Keep a custom date range when inspecting another cursor or editing grants.
+let periodDates=null;
+function usePeriod(dates){
+ $('period-from').value=dates.from;$('period-through').value=dates.through;renderPeriod();
+}
+function renderPeriod(){
+ const from=$('period-from').value, through=$('period-through').value;
+ try{
+  const r=C.period(plan,from,through);
+  periodDates={from,through};
+  $('period-total').textContent=grouped(r.vested)+' '+plan.symbol;
+  $('period-components').textContent=r.vested===0n?'No vesting falls in these dates.':
+    grouped(r.jump)+' from cliffs and timelocks + '+grouped(r.linear)+' from linear accrual.';
+  $('period-rows').replaceChildren(...r.rows.map(row=>{
+   const tr=el('tr'),h=el('th','',row.label);h.scope='row';tr.append(h);
+   for(const [key,label] of [['jump','Cliffs / locks'],['linear','Linear accrual'],['vested','Newly vested']]){
+    const td=el('td');td.append(el('span','period-amount',grouped(row[key])));td.dataset.title=label;tr.append(td);
+   }
+   return tr;
+  }));
+  err('period-error',null);$('period-results').hidden=false;$('save-period').disabled=false;
+ }catch(ex){
+  $('period-results').hidden=true;$('save-period').disabled=true;err('period-error',ex.message);
+ }
+}
+$('open-period').addEventListener('click',()=>{
+ usePeriod(periodDates||C.cursorMonth(at));$('period-dialog').showModal();$('period-from').focus();
+});
+$('cursor-month').addEventListener('click',()=>usePeriod(C.cursorMonth(at)));
+for(const id of ['period-from','period-through'])$(id).addEventListener('input',renderPeriod);
+$('save-period').addEventListener('click',()=>{
+ const from=$('period-from').value,through=$('period-through').value;
+ try{
+  download(C.periodCsv(plan,from,through),'cliffdial-period-'+from+'--'+through+'.csv','text/csv;charset=utf-8');
+ }catch(ex){renderPeriod();}
+});
 rebuild(at);
 })();

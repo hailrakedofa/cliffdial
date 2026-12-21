@@ -14,6 +14,14 @@ Cliffdial is an offline ERC-20 vesting schedule visualizer that separates linear
 
 Changes live in the current tab. Save the plan before closing or replacing it.
 
+## Report vesting over a date range
+
+Open **Period report** in the grant breakdown. It starts with the cursor’s UTC calendar month. Choose any inclusive start and end dates, or move the timeline cursor and choose **Use cursor month**. The report lists every grant, including grants with no releases in that window. Changing the dates does not move the timeline or change your plan.
+
+For the demo, July 1–31, 2026 vests **2,798,368.131031829661966647 NOVA**: **2,390,136.986301369863013698** from accrued cliffs and timelocks, plus **408,231.144730459798952949** from linear accrual. Subtracting a snapshot taken *at* July 1 midnight would omit releases that already happened in that second.
+
+The opening balance is measured one second **before** the first day, and the closing balance at **23:59:59 UTC** on the last day. Adjacent windows do not overlap. **Download period CSV** exports both boundaries, the token scale, and each grant’s opening, closing and release breakdown in exact raw units. Import raw columns as text in spreadsheets. Snapshot exports remain point-in-time.
+
 ## Three models, one timeline
 
 | Model | At the cliff | After the cliff |
@@ -52,7 +60,7 @@ JSON snapshots preserve every raw integer as a string. CSV also contains exact d
 ## Verify or rebuild
 
 ```sh
-node --test test/engine.test.cjs
+node --test
 node build.mjs
 node build.mjs --check
 ```
