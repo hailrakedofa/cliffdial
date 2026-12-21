@@ -87,6 +87,7 @@ function point(p,t){
   return {rows,total,locked:p.total-total};
 }
 function basis(n,d){return d?Number(n*10000n/d):0;}
+function isJump(kind){return kind==='Cliff'||kind==='Cliff / end'||kind==='Unlock';}
 function events(p){
   const map=new Map();
   function add(g,at,kind,i){
@@ -104,7 +105,7 @@ function events(p){
     }
     add(g,g.end,'End',i);
   });
-  return [...map.values()].sort((a,b)=>a.at-b.at).map(e=>({...e,jump:e.items.reduce((n,it)=>n+((it.kind==='Cliff'||it.kind==='Cliff / end'||it.kind==='Unlock')?it.jump:0n),0n)}));
+  return [...map.values()].sort((a,b)=>a.at-b.at).map(e=>({...e,jump:e.items.reduce((n,it)=>n+(isJump(it.kind)?it.jump:0n),0n)}));
 }
 function series(p,from,to,marks){
   const times=new Set([from,to]);
@@ -114,6 +115,43 @@ function series(p,from,to,marks){
     if(at>from&&at<=to)times.add(at-1);
   }
   return [...times].sort((a,b)=>a-b).map(at=>({at,...point(p,at)}));
+}
+// Both dates are inclusive UTC calendar days. A date-only opening balance is
+// measured one second before its midnight, never *at* its midnight.
+function reportDay(value){
+  if(typeof value!=='string'||value.length!==10)throw Error('Choose both UTC dates.');
+  return parseDate(value);
+}
+function cursorMonth(at){
+  if(!Number.isSafeInteger(at)||at<MIN||at>MAX)throw Error('Invalid UTC cursor.');
+  const d=new Date(at*1000), y=d.getUTCFullYear(), m=d.getUTCMonth();
+  return {from:iso(Date.UTC(y,m,1)/1000).slice(0,10),
+    through:iso(Math.min(MAX,Date.UTC(y,m+1,0)/1000)).slice(0,10)};
+}
+function period(p,from,through){
+  const first=reportDay(from), last=reportDay(through)+DAY-1;
+  if(last<first)throw Error('End date must be on or after start date.');
+  const open=point(p,first-1), close=point(p,last), jumps=p.grants.map(()=>0n);
+  for(const event of events(p)){
+    if(event.at<first||event.at>last)continue;
+    for(const item of event.items)if(isJump(item.kind))jumps[item.i]+=item.jump;
+  }
+  const rows=p.grants.map((g,i)=>{
+    const vested=close.rows[i]-open.rows[i];
+    return {label:g.label,model:g.model,opening:open.rows[i],closing:close.rows[i],
+      jump:jumps[i],linear:vested-jumps[i],vested};
+  });
+  const vested=close.total-open.total, jump=jumps.reduce((a,b)=>a+b,0n);
+  return {from,through,rows,vested,jump,linear:vested-jump};
+}
+function periodCsv(p,from,through){
+  const r=period(p,from,through);
+  const fields=['from_utc_date','through_utc_date','plan','symbol','decimals','grant','model',
+    'opening_vested_raw','closing_vested_raw','cliff_unlock_raw','linear_accrual_raw','newly_vested_raw'];
+  return [fields.join(','),...r.rows.map(g=>[
+    spreadsheet(from),spreadsheet(through),spreadsheet(p.name),spreadsheet(p.symbol),p.decimals,
+    spreadsheet(g.label),spreadsheet(g.model),g.opening,g.closing,g.jump,g.linear,g.vested
+  ].join(','))].join('\r\n')+'\r\n';
 }
 function exportPoint(p,at){
   const a=point(p,at), b=point(p,at+DAY);
@@ -135,7 +173,7 @@ function exportCsv(p,at){
     spreadsheet(out.asOfUtc),spreadsheet(out.symbol),out.decimals,spreadsheet(x.label),spreadsheet(x.model),x.allocatedRaw,x.vestedRaw,x.lockedRaw,x.next24hRaw
   ].join(','))].join('\r\n')+'\r\n';
 }
-const api={DAY,MIN,MAX,UINT,MODEL,SAMPLE,parseDate,iso,utcInput,parseAmount,exact,validate,normalized,vested,point,basis,events,series,exportPoint,exportCsv};
+const api={DAY,MIN,MAX,UINT,MODEL,SAMPLE,parseDate,iso,utcInput,parseAmount,exact,validate,normalized,vested,point,basis,events,series,exportPoint,exportCsv,cursorMonth,period,periodCsv};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else scope.CliffCore=api;
 })(globalThis);

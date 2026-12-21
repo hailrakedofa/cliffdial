@@ -74,7 +74,7 @@
  </div>
  <article class="panel ledger" aria-labelledby="ledger-title">
   <div class="panel-head export-head"><div><span class="eyebrow muted">03 / AS OF CURSOR</span><h3 id="ledger-title">Grant breakdown</h3></div>
-   <div class="actions"><button type="button" class="btn quiet" id="save-plan">Save plan JSON</button><button type="button" class="btn quiet" id="save-snapshot">Snapshot JSON</button><button type="button" class="btn" id="save-csv">Snapshot CSV <span aria-hidden="true">↓</span></button></div>
+   <div class="actions"><button type="button" class="btn" id="open-period">Period report</button><button type="button" class="btn quiet" id="save-plan">Save plan JSON</button><button type="button" class="btn quiet" id="save-snapshot">Snapshot JSON</button><button type="button" class="btn" id="save-csv">Snapshot CSV <span aria-hidden="true">↓</span></button></div>
   </div>
   <table class="ledger-table">
   <caption class="sr">Amounts in token units, exact to the smallest unit.</caption>
@@ -90,6 +90,30 @@
 </section>
 </main>
 <footer><div><b>cliffdial</b><span>Vesting models, not market forecasts.</span></div><span>LOCAL FILE · NO ACCOUNT · NO NETWORK</span></footer>
+
+<dialog id="period-dialog" aria-labelledby="period-title">
+ <div class="dialog-head"><div><div class="eyebrow muted">UTC CALENDAR</div><h2 id="period-title">Period report</h2></div><button type="button" class="btn quiet close" aria-label="Close period report">×</button></div>
+ <p class="muted">How much vested between two dates? Both days are included, even releases at midnight on the first day.</p>
+ <div class="period-controls">
+  <label for="period-from">Start date (UTC)<input type="date" id="period-from" min="1970-01-01" max="2200-01-01"></label>
+  <label for="period-through">End date (UTC)<input type="date" id="period-through" min="1970-01-01" max="2200-01-01"></label>
+  <button type="button" class="btn quiet" id="cursor-month">Use cursor month</button>
+ </div>
+ <p id="period-error" class="error" role="status" hidden></p>
+ <div id="period-results">
+  <div class="period-summary">
+   <div class="eyebrow muted">NEWLY VESTED</div>
+   <strong id="period-total" aria-live="polite" aria-atomic="true"></strong>
+   <p id="period-components"></p>
+  </div>
+  <table class="period-table">
+   <caption class="sr">Vesting during the selected UTC days, in exact token amounts</caption>
+   <thead><tr><th scope="col">Grant</th><th scope="col">Cliffs / locks</th><th scope="col">Linear accrual</th><th scope="col">Newly vested</th></tr></thead>
+   <tbody id="period-rows"></tbody>
+  </table>
+ </div>
+ <div class="dialog-actions"><button type="button" class="btn quiet cancel">Done</button><span class="spacer"></span><button type="button" class="btn primary" id="save-period">Download period CSV</button></div>
+</dialog>
 
 <dialog id="editor" aria-labelledby="editor-title">
  <form id="grant-form">
